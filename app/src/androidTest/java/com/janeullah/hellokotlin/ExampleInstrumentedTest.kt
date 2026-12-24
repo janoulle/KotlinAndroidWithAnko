@@ -3,13 +3,14 @@ package com.janeullah.hellokotlin
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.test.core.app.ActivityScenario
-import androidx.test.core.app.takeScreenshot
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.action.ViewActions.captureToBitmap
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -18,7 +19,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,16 +76,13 @@ class ExampleInstrumentedTest {
     }
 
     private fun screenshot(name: String) {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        instrumentation.waitForIdleSync()
-        instrumentation.uiAutomation.waitForIdle(500, 5000)
-        val bitmap = takeScreenshot()
-        assertNotNull(bitmap)
         val directory = File(context.getExternalFilesDir(null), "synthetic-screenshots")
         check(directory.mkdirs() || directory.isDirectory)
-        FileOutputStream(File(directory, "$name.png")).use {
-            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
-        }
-        bitmap.recycle()
+        onView(isRoot()).perform(captureToBitmap { bitmap ->
+            FileOutputStream(File(directory, "$name.png")).use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            bitmap.recycle()
+        })
     }
 }
