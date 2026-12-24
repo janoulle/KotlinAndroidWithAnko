@@ -48,3 +48,8 @@ the actual Android lint task validates their compatibility.
 
 The original history remains available. Build and test results do not establish
 physical-device coverage, accessibility coverage or a published app release.
+
+Hosted screenshot review found that Android 17's automatic system-bar handling
+replaced the XML spacing. The app now uses AndroidX's inset listener while
+preserving the original padding. Instrumented checks require the input and
+greeting text to keep their screen-edge margin on both tested API levels.

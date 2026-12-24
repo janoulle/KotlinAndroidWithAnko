@@ -9,6 +9,7 @@ class WelcomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivityWelcomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.preservePaddingAroundSystemBars()
         binding.welcomeText.text = getString(R.string.greeting, intent.getStringExtra("user").orEmpty())
     }
 }

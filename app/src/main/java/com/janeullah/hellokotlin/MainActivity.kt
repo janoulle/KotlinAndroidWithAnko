@@ -10,6 +10,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.preservePaddingAroundSystemBars()
         binding.helloButton.setOnClickListener {
             startActivity(Intent(this, WelcomeActivity::class.java)
                 .putExtra("user", binding.editText.text.toString()))

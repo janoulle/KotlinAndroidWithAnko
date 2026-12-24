@@ -18,6 +18,7 @@ import java.io.File
 import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -32,6 +33,7 @@ class ExampleInstrumentedTest {
             onView(withId(R.id.edit_text)).perform(replaceText("Test User"))
             closeSoftKeyboard()
             onView(withId(R.id.edit_text)).check(matches(withText("Test User")))
+            assertScreenMargin(R.id.edit_text)
             screenshot("main-synthetic-name")
             onView(withId(R.id.hello_button)).perform(click())
             onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Test User!")))
@@ -48,6 +50,7 @@ class ExampleInstrumentedTest {
             scenario.recreate()
             onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Zoë 李!")))
             onView(withId(R.id.welcome_text)).check(matches(isDisplayed()))
+            assertScreenMargin(R.id.welcome_text)
             screenshot("welcome-unicode")
         }
     }
@@ -60,6 +63,16 @@ class ExampleInstrumentedTest {
     }
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private fun assertScreenMargin(id: Int) {
+        onView(withId(id)).check { view, missing ->
+            if (missing != null) throw missing
+            val position = IntArray(2)
+            view.getLocationOnScreen(position)
+            val minimum = (16 * view.resources.displayMetrics.density).toInt()
+            assertTrue("Text must keep the screen-edge margin", position[0] >= minimum)
+        }
+    }
 
     private fun screenshot(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
