@@ -27,7 +27,14 @@ android {
     }
 }
 
+// AGP creates its AAPT2 configuration only when resource tasks execute.
+// Prefetch the exact matching public compiler for the network-disabled build.
+configurations {
+    securityAapt2 { canBeConsumed = false; canBeResolved = true }
+}
+
 dependencies {
+    securityAapt2 'com.android.tools.build:aapt2:9.5.3-16666295:linux'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.7.0'
