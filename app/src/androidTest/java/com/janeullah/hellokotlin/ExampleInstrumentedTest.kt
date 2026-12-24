@@ -36,7 +36,6 @@ class ExampleInstrumentedTest {
             closeSoftKeyboard()
             onView(withId(R.id.edit_text)).check(matches(withText("Test User")))
             assertScreenMargin(R.id.edit_text)
-            screenshot("main-synthetic-name")
             val instrumentation = InstrumentationRegistry.getInstrumentation()
             val monitor = instrumentation.addMonitor(WelcomeActivity::class.java.name, null, false)
             try {
@@ -47,6 +46,7 @@ class ExampleInstrumentedTest {
             screenshot("welcome-synthetic-name")
             pressBack()
             onView(withId(R.id.edit_text)).check(matches(withText("Test User")))
+            screenshot("main-synthetic-name")
         }
     }
 

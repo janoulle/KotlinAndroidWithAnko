@@ -4,7 +4,7 @@ mkdir -p "$ANDROID_AVD_HOME"
 printf 'no\n' | "$ANDROID_HOME/cmdline-tools/22.0/bin/avdmanager" create avd \
   --name security-test --package "system-images;android-$TEST_API;default;x86_64" --device pixel_2
 grep -Fx "target=android-$TEST_API" "$ANDROID_AVD_HOME/security-test.ini"
-emulator -no-metrics -avd security-test -no-window -no-audio -no-snapshot -gpu software \
+emulator -no-metrics -no-boot-anim -cores 2 -partition-size 2048 -avd security-test -no-window -no-audio -no-snapshot -gpu software \
   -camera-back none -camera-front none -memory 2048 > "$ANDROID_USER_HOME/emulator.log" 2>&1 &
 emulator_pid=$!
 preserve_and_stop() {
