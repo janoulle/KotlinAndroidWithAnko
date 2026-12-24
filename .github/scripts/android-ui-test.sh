@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p "$ANDROID_AVD_HOME"
+printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+  --name security-test --package "system-images;android-$TEST_API;default;x86_64" --device pixel_2
+emulator -avd security-test -no-window -no-audio -no-snapshot -gpu swiftshader_indirect \
+  -camera-back none -camera-front none -memory 2048 > "$ANDROID_USER_HOME/emulator.log" 2>&1 &
+emulator_pid=$!
+trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+adb start-server
+for attempt in $(seq 1 150); do
+  if test "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1; then break; fi
+  kill -0 "$emulator_pid"
+  sleep 2
+done
+test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell input keyevent 82
+adb install -t app/build/outputs/apk/debug/app-debug.apk
+adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -r -e disableAnalytics true \
+  com.janeullah.hellokotlin.test/androidx.test.runner.AndroidJUnitRunner | tee "$ANDROID_USER_HOME/instrumentation.log"
+# Android's shell command can return success even when an instrumented assertion fails.
+grep -Eq 'OK \(4 tests\)' "$ANDROID_USER_HOME/instrumentation.log"
+! grep -Eq 'FAILURES|INSTRUMENTATION_FAILED|shortMsg=' "$ANDROID_USER_HOME/instrumentation.log"
+adb pull /sdcard/Android/data/com.janeullah.hellokotlin/files/synthetic-screenshots screenshots/
+test -f screenshots/synthetic-screenshots/welcome-synthetic-name.png

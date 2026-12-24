@@ -1,24 +1,75 @@
 package com.janeullah.hellokotlin
 
-import android.support.test.InstrumentationRegistry
-import android.support.test.runner.AndroidJUnit4
-
+import android.content.Intent
+import android.graphics.Bitmap
+import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.closeSoftKeyboard
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.io.FileOutputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-import org.junit.Assert.*
-
-/**
- * Instrumented test, which will execute on an Android device.
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
-    @Test
-    fun useAppContext() {
-        // Context of the app under test.
-        val appContext = InstrumentationRegistry.getTargetContext()
-        assertEquals("com.janeullah.hellokotlin", appContext.packageName)
+    @Test fun useAppContext() {
+        assertEquals("com.janeullah.hellokotlin", context.packageName)
+    }
+
+    @Test fun greetAndReturnWithoutLosingTheName() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.edit_text)).perform(replaceText("Test User"))
+            closeSoftKeyboard()
+            screenshot("main-synthetic-name")
+            onView(withId(R.id.hello_button)).perform(click())
+            onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Test User!")))
+            screenshot("welcome-synthetic-name")
+            pressBack()
+            onView(withId(R.id.edit_text)).check(matches(withText("Test User")))
+        }
+    }
+
+    @Test fun unicodeNameAndRecreationPreserveTheGreeting() {
+        val intent = Intent(context, WelcomeActivity::class.java).putExtra("user", "Zoë 李")
+        ActivityScenario.launch<WelcomeActivity>(intent).use { scenario ->
+            onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Zoë 李!")))
+            scenario.recreate()
+            onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Zoë 李!")))
+            onView(withId(R.id.welcome_text)).check(matches(isDisplayed()))
+            screenshot("welcome-unicode")
+        }
+    }
+
+    @Test fun missingExtraShowsAnEmptyGreetingInsteadOfCrashing() {
+        ActivityScenario.launch<WelcomeActivity>(Intent(context, WelcomeActivity::class.java)).use {
+            onView(withId(R.id.welcome_text)).check(matches(withText("Hello, !")))
+            screenshot("welcome-empty-name")
+        }
+    }
+
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private fun screenshot(name: String) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.waitForIdleSync()
+        val bitmap = instrumentation.uiAutomation.takeScreenshot()
+        assertNotNull(bitmap)
+        val directory = File(context.getExternalFilesDir(null), "synthetic-screenshots")
+        check(directory.mkdirs() || directory.isDirectory)
+        FileOutputStream(File(directory, "$name.png")).use {
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        bitmap.recycle()
     }
 }
