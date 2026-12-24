@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=1024 --memory=5g --cpus=2 \
             --tmpfs /tmp:rw,nosuid,nodev,size=2g \
-            -e HOME=/tmp -e CI=true -e JAVA_HOME="$JAVA_HOME" -e GRADLE_USER_HOME="$GRADLE_USER_HOME" -e ANDROID_HOME="$ANDROID_HOME" \
+            -e HOME=/tmp -e ANDROID_USER_HOME=/tmp/android-user -e JAVA_TOOL_OPTIONS=-Duser.home=/tmp -e CI=true -e JAVA_HOME="$JAVA_HOME" -e GRADLE_USER_HOME="$GRADLE_USER_HOME" -e ANDROID_HOME="$ANDROID_HOME" \
             -e PATH="$JAVA_HOME/bin:/usr/local/bin:/usr/bin:/bin" \
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:rw" -v "$JAVA_HOME:$JAVA_HOME:ro" -v "$ANDROID_HOME:$ANDROID_HOME:ro" \
             -w "$GITHUB_WORKSPACE" "$TEST_IMAGE" \
@@ -84,7 +84,7 @@ jobs:
             --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=2048 --memory=5g --cpus=2 --shm-size=1g \
             --tmpfs /tmp:rw,nosuid,nodev,size=2g \
             -e HOME="$GITHUB_WORKSPACE/.android-ci" -e ANDROID_USER_HOME="$GITHUB_WORKSPACE/.android-ci" \
-            -e ANDROID_AVD_HOME="$GITHUB_WORKSPACE/.android-ci/avd" -e ANDROID_HOME="$ANDROID_HOME" -e JAVA_HOME="$JAVA_HOME" \
+            -e JAVA_TOOL_OPTIONS="-Duser.home=$GITHUB_WORKSPACE/.android-ci" -e ANDROID_AVD_HOME="$GITHUB_WORKSPACE/.android-ci/avd" -e ANDROID_HOME="$ANDROID_HOME" -e JAVA_HOME="$JAVA_HOME" \
             -e PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:/usr/local/bin:/usr/bin:/bin" \
             -e TEST_API='${{ matrix.api }}' \
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:rw" -v "$JAVA_HOME:$JAVA_HOME:ro" -v "$ANDROID_HOME:$ANDROID_HOME:ro" \
