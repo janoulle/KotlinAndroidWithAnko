@@ -75,7 +75,7 @@ configurations.configureEach { configuration ->
             'org.bouncycastle:bcprov-jdk18on:1.87',
             'org.bouncycastle:bcutil-jdk18on:1.87'
         ].each { coordinate ->
-            dependencies.constraints.add(configuration.name, coordinate) {
+            project.dependencies.constraints.add(configuration.name, coordinate) {
                 because 'Patch the advisory matches in the actual lint dependency graph'
             }
         }
