@@ -58,3 +58,5 @@ Screenshots use the locked Espresso view-capture action to capture the current
 application root through AndroidX Test. Direct device capture produced an
 intermittent black artifact, and the full-device redraw helper timed out.
 Those results remain in CI history. No privacy protection is disabled.
+
+Hosted Android 17 capture hit a graphics-driver assertion (`hasReadColorBufferDma`) in the emulator system process. The test harness uses the current supported software rendering mode instead of deprecated `swiftshader_indirect`. See [Android graphics configuration](https://developer.android.com/studio/run/emulator-acceleration). This changes only the disposable emulator, not application privacy or window protections.
