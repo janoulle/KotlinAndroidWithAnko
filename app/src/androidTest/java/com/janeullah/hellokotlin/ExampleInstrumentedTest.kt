@@ -20,6 +20,7 @@ import java.io.File
 import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -36,7 +37,12 @@ class ExampleInstrumentedTest {
             onView(withId(R.id.edit_text)).check(matches(withText("Test User")))
             assertScreenMargin(R.id.edit_text)
             screenshot("main-synthetic-name")
-            onView(withId(R.id.hello_button)).perform(click())
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val monitor = instrumentation.addMonitor(WelcomeActivity::class.java.name, null, false)
+            try {
+                onView(withId(R.id.hello_button)).perform(click())
+                assertNotNull("The greeting activity must open", instrumentation.waitForMonitorWithTimeout(monitor, 5000))
+            } finally { instrumentation.removeMonitor(monitor) }
             onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Test User!")))
             screenshot("welcome-synthetic-name")
             pressBack()

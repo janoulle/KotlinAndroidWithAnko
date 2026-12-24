@@ -6,7 +6,11 @@ printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
 emulator -avd security-test -no-window -no-audio -no-snapshot -gpu swiftshader_indirect \
   -camera-back none -camera-front none -memory 2048 > "$ANDROID_USER_HOME/emulator.log" 2>&1 &
 emulator_pid=$!
-trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+preserve_and_stop() {
+  timeout 10s adb pull /sdcard/Android/data/com.janeullah.hellokotlin/files/synthetic-screenshots screenshots/ >/dev/null 2>&1 || true
+  kill "$emulator_pid" 2>/dev/null || true
+}
+trap preserve_and_stop EXIT
 adb start-server
 for attempt in $(seq 1 150); do
   if test "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1; then break; fi
