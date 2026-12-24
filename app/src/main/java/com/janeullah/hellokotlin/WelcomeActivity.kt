@@ -1,18 +1,15 @@
 package com.janeullah.hellokotlin
 
-import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
-import kotlinx.android.synthetic.main.activity_welcome.*
+import androidx.appcompat.app.AppCompatActivity
+import com.janeullah.hellokotlin.databinding.ActivityWelcomeBinding
 
 class WelcomeActivity : AppCompatActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_welcome)
-
-        val name = intent.extras["user"] as String
-
-        welcome_text.text = String.format(getString(R.string.greeting),
-                name)
+        val binding = ActivityWelcomeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.root.preservePaddingAroundSystemBars()
+        binding.welcomeText.text = getString(R.string.greeting, intent.getStringExtra("user").orEmpty())
     }
 }

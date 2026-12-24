@@ -1,50 +1,83 @@
-apply plugin: 'com.android.application'
-
-apply plugin: 'kotlin-android'
-
-apply plugin: 'kotlin-android-extensions'
+plugins { id 'com.android.application' }
 
 android {
-    compileSdkVersion 26
+    namespace 'com.janeullah.hellokotlin'
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
+    buildToolsVersion '36.0.0'
     defaultConfig {
-        applicationId "com.janeullah.hellokotlin"
-        minSdkVersion 19
-        targetSdkVersion 26
+        applicationId 'com.janeullah.hellokotlin'
+        minSdk 23
+        targetSdk 37
         versionCode 1
-        versionName "1.0"
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        versionName '1.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        testInstrumentationRunnerArguments disableAnalytics: 'true'
     }
+    buildFeatures { viewBinding true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions { animationsDisabled = true }
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
 
+// AGP creates its AAPT2 configuration only when resource tasks execute.
+// Prefetch the exact matching public compiler for the network-disabled build.
+configurations {
+    securityAapt2 { canBeConsumed = false; canBeResolved = true }
+}
+
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jre7:$kotlin_version"
-    implementation 'com.android.support:appcompat-v7:26.1.0'
-    implementation 'com.android.support.constraint:constraint-layout:1.1.2'
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'com.android.support.test:runner:1.0.2'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
+    securityAapt2 'com.android.tools.build:aapt2:9.5.3-16666295:linux'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+}
 
+dependencyLocking {
+    lockAllConfigurations()
+    lockMode = LockMode.STRICT
+}
 
-    implementation "org.jetbrains.anko:anko:$anko_version"
-    // Anko Commons
-    implementation "org.jetbrains.anko:anko-commons:$anko_version"
+tasks.register('resolveSecurityDependencies') {
+    doLast {
+        // AGP's test classpaths contain a self-project dependency. Resolving
+        // those raw configurations loses AGP's artifact-view disambiguation.
+        // Prefetch only external artifacts; real AGP tasks resolve and lock the
+        // actual project graph in the isolated build below.
+        configurations.findAll { it.canBeResolved }.each { configuration ->
+            def external = configuration.copyRecursive { dependency ->
+                !(dependency instanceof org.gradle.api.artifacts.ProjectDependency)
+            }
+            external.resolutionStrategy.deactivateDependencyLocking()
+            external.resolve()
+        }
+    }
+}
 
-    // Anko Layouts
-    implementation "org.jetbrains.anko:anko-sdk25:$anko_version"
-    // sdk15, sdk19, sdk21, sdk23 are also available
-    implementation "org.jetbrains.anko:anko-appcompat-v7:$anko_version"
-
-    // Coroutine listeners for Anko Layouts
-    implementation "org.jetbrains.anko:anko-sdk25-coroutines:$anko_version"
-    implementation "org.jetbrains.anko:anko-appcompat-v7-coroutines:$anko_version"
-
-    // Anko SQLite
-    implementation "org.jetbrains.anko:anko-sqlite:$anko_version"
+// Android lint still requests vulnerable transitive tooling libraries. Minimum
+// constraints keep compatible branches and do not downgrade future versions.
+configurations.configureEach { configuration ->
+    if (configuration.name == 'androidLintTool') {
+        [
+            'com.google.guava:guava:33.8.0-jre',
+            'org.apache.commons:commons-lang3:3.22.0',
+            'org.apache.httpcomponents:httpclient:4.5.14',
+            'org.bouncycastle:bcpkix-jdk18on:1.87',
+            'org.bouncycastle:bcprov-jdk18on:1.87',
+            'org.bouncycastle:bcutil-jdk18on:1.87'
+        ].each { coordinate ->
+            project.dependencies.constraints.add(configuration.name, coordinate) {
+                because 'Patch the advisory matches in the actual lint dependency graph'
+            }
+        }
+    }
 }
