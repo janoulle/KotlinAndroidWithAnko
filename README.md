@@ -6,7 +6,7 @@ The app has no account, network permission, database, or paid service.
 ## Build and test
 
 Use JDK 21.0.13.1+2 and the checked-in Gradle 9.9.4 wrapper. Install Android
-SDK Platform 37 and Build Tools 36.0.0 through Android Studio's SDK Manager.
+SDK Platform 37.0 and Build Tools 36.0.0 through Android Studio's SDK Manager.
 Set `ANDROID_HOME` to that SDK. Keep `local.properties`, generated APKs and debug
 signing keys out of Git. A normal debug build generates a disposable debug key;
 it does not need a release key or store account.
