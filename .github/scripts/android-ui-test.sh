@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p "$ANDROID_AVD_HOME"
-printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+printf 'no\n' | "$ANDROID_HOME/cmdline-tools/22.0/bin/avdmanager" create avd \
   --name security-test --package "system-images;android-$TEST_API;default;x86_64" --device pixel_2
-emulator -avd security-test -no-window -no-audio -no-snapshot -gpu software \
+grep -Fx "target=android-$TEST_API" "$ANDROID_AVD_HOME/security-test.ini"
+emulator -no-metrics -avd security-test -no-window -no-audio -no-snapshot -gpu software \
   -camera-back none -camera-front none -memory 2048 > "$ANDROID_USER_HOME/emulator.log" 2>&1 &
 emulator_pid=$!
 preserve_and_stop() {

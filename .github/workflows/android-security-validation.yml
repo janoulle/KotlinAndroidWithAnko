@@ -45,7 +45,7 @@ jobs:
           printf '%s  %s\n' '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8' gradle/wrapper/gradle-wrapper.jar | sha256sum --check
           # Use the hosted image's accepted SDK licences. Do not auto-accept new terms.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            'platforms;android-37.0' 'build-tools;36.0.0' 'platform-tools' emulator \
+            'platforms;android-37.0' 'build-tools;36.0.0' 'platform-tools' emulator 'cmdline-tools;22.0' \
             'system-images;android-${{ matrix.api }};default;x86_64' < /dev/null
           docker pull "$TEST_IMAGE"
       - name: Resolve public external artifacts on the disposable runner

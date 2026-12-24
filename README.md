@@ -60,3 +60,5 @@ intermittent black artifact, and the full-device redraw helper timed out.
 Those results remain in CI history. No privacy protection is disabled.
 
 Hosted Android 17 capture hit a graphics-driver assertion (`hasReadColorBufferDma`) in the emulator system process. The test harness uses the current supported software rendering mode instead of deprecated `swiftshader_indirect`. See [Android graphics configuration](https://developer.android.com/studio/run/emulator-acceleration). This changes only the disposable emulator, not application privacy or window protections.
+
+Hosted validation pins Android command-line tools 22.0 and checks the generated AVD target against the requested API. Older tools can write `target=android-0` for minor-versioned images and cause the emulator graphics assertion. The supported software renderer alone did not repair that failure. See the [SDK tooling issue and resolution](https://github.com/ReactiveCircus/android-emulator-runner/issues/482). No app window or privacy protection is changed.
