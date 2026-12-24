@@ -34,8 +34,10 @@ To restore a clean build, make a fresh checkout, select the pinned JDK, install
 the SDK packages above, and use the wrapper commands. Restore no private state.
 Dependency updates must regenerate and review `app/gradle.lockfile` on a disposable
 runner, then pass the locked offline build and advisory scan. Do not run with
-`--write-locks` during routine validation. The workflow's temporary lock-candidate
-step must be removed when the initial lock is committed.
+`--write-locks` during routine validation. CI uses strict dependency locking and
+never regenerates the committed lock. Lint-tool minimum-version constraints
+patch Guava, Commons Lang, HttpClient and the aligned Bouncy Castle modules;
+the actual Android lint task validates their compatibility.
 
 ## Maintenance sources
 
