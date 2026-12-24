@@ -48,17 +48,11 @@ jobs:
             'platforms;android-37.0' 'build-tools;36.0.0' 'platform-tools' emulator \
             'system-images;android-${{ matrix.api }};default;x86_64' < /dev/null
           docker pull "$TEST_IMAGE"
-      - name: Generate an initial reviewed lock candidate on the disposable runner
+      - name: Resolve public external artifacts on the disposable runner
         run: |
           set -euo pipefail
           export PATH="$JAVA_HOME/bin:$PATH"
-          ./gradlew --no-daemon --no-scan --console=plain -PgenerateSecurityLocks --write-locks :app:resolveSecurityDependencies
-      - name: Preserve the initial dependency lock candidate
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: android-lock-candidate-${{ matrix.api }}
-          path: app/gradle.lockfile
-          if-no-files-found: error
+          ./gradlew --no-daemon --no-scan --console=plain -PgenerateSecurityLocks :app:resolveSecurityDependencies
       - name: Build, lint and unit-test without network access or account credentials
         id: source
         continue-on-error: true
@@ -70,7 +64,14 @@ jobs:
             -e PATH="$JAVA_HOME/bin:/usr/local/bin:/usr/bin:/bin" \
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:rw" -v "$JAVA_HOME:$JAVA_HOME:ro" -v "$ANDROID_HOME:$ANDROID_HOME:ro" \
             -w "$GITHUB_WORKSPACE" "$TEST_IMAGE" \
-            sh -euc './gradlew --offline --no-daemon --no-scan --console=plain :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug'
+            sh -euc './gradlew --offline --no-daemon --no-scan --console=plain -PgenerateSecurityLocks --write-locks :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug'
+      - name: Preserve the initial dependency lock candidate
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: android-lock-candidate-${{ matrix.api }}
+          path: app/gradle.lockfile
+          if-no-files-found: error
       - name: Exercise synthetic greeting stories on an isolated Android emulator
         id: emulator
         if: steps.source.outcome == 'success'

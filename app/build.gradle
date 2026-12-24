@@ -42,6 +42,16 @@ dependencyLocking {
 
 tasks.register('resolveSecurityDependencies') {
     doLast {
-        configurations.findAll { it.canBeResolved }.each { it.resolve() }
+        // AGP's test classpaths contain a self-project dependency. Resolving
+        // those raw configurations loses AGP's artifact-view disambiguation.
+        // Prefetch only external artifacts; real AGP tasks resolve and lock the
+        // actual project graph in the isolated build below.
+        configurations.findAll { it.canBeResolved }.each { configuration ->
+            def external = configuration.copyRecursive { dependency ->
+                !(dependency instanceof org.gradle.api.artifacts.ProjectDependency)
+            }
+            external.resolutionStrategy.deactivateDependencyLocking()
+            external.resolve()
+        }
     }
 }
