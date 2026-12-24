@@ -31,6 +31,7 @@ class ExampleInstrumentedTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.edit_text)).perform(replaceText("Test User"))
             closeSoftKeyboard()
+            onView(withId(R.id.edit_text)).check(matches(withText("Test User")))
             screenshot("main-synthetic-name")
             onView(withId(R.id.hello_button)).perform(click())
             onView(withId(R.id.welcome_text)).check(matches(withText("Hello, Test User!")))
@@ -63,6 +64,7 @@ class ExampleInstrumentedTest {
     private fun screenshot(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.waitForIdleSync()
+        instrumentation.uiAutomation.waitForIdle(500, 5000)
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
         assertNotNull(bitmap)
         val directory = File(context.getExternalFilesDir(null), "synthetic-screenshots")

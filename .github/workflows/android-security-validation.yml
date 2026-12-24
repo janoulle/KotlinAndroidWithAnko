@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ['23', '37.0']
+        api: ['23', '37.2']
     env:
       OSV_ECOSYSTEMS: npm Maven
       GRADLE_USER_HOME: ${{ github.workspace }}/.gradle-ci
@@ -73,6 +73,7 @@ jobs:
           path: app/gradle.lockfile
           if-no-files-found: error
       - name: Exercise synthetic greeting stories on an isolated Android emulator
+        timeout-minutes: 10
         id: emulator
         if: steps.source.outcome == 'success'
         continue-on-error: true
@@ -175,6 +176,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
+          include-hidden-files: true
           name: synthetic-android-results-${{ matrix.api }}
           path: |
             app/build/test-results/**/*.xml

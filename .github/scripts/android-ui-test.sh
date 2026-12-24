@@ -18,9 +18,11 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell input keyevent 82
+adb shell wm dismiss-keyguard
+adb logcat -v threadtime > "$ANDROID_USER_HOME/synthetic-logcat.log" 2>&1 &
 adb install -t app/build/outputs/apk/debug/app-debug.apk
 adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -r -e disableAnalytics true \
+timeout 180s adb shell am instrument -w -r -e disableAnalytics true \
   com.janeullah.hellokotlin.test/androidx.test.runner.AndroidJUnitRunner | tee "$ANDROID_USER_HOME/instrumentation.log"
 # Android's shell command can return success even when an instrumented assertion fails.
 grep -Eq 'OK \(4 tests\)' "$ANDROID_USER_HOME/instrumentation.log"
