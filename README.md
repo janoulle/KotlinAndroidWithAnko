@@ -53,3 +53,9 @@ Hosted screenshot review found that Android 17's automatic system-bar handling
 replaced the XML spacing. The app now uses AndroidX's inset listener while
 preserving the original padding. Instrumented checks require the input and
 greeting text to keep their screen-edge margin on both tested API levels.
+
+Screenshots use AndroidX Test's maintained device-capture helper. It redraws
+the application windows before capture and handles disabled hardware drawing.
+Direct low-level capture produced an intermittent black artifact even when
+the rendered interaction assertions passed; those artifacts remain in CI history.
+No screenshot or privacy protection is disabled.

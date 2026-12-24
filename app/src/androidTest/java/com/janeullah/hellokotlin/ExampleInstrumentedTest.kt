@@ -3,6 +3,7 @@ package com.janeullah.hellokotlin
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.takeScreenshot
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -78,7 +79,7 @@ class ExampleInstrumentedTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.waitForIdleSync()
         instrumentation.uiAutomation.waitForIdle(500, 5000)
-        val bitmap = instrumentation.uiAutomation.takeScreenshot()
+        val bitmap = takeScreenshot()
         assertNotNull(bitmap)
         val directory = File(context.getExternalFilesDir(null), "synthetic-screenshots")
         check(directory.mkdirs() || directory.isDirectory)
